@@ -21,9 +21,9 @@ Novel2Script AI 将小说叙事转化为剧本结构，同时保留作者检查�
 
 ## 当前状态
 
-当前仓库处于 PR3：前端 Vite + React + TypeScript 基础框架、后端 FastAPI 服务、`GET /api/health` 健康检查和 `POST /api/chapters/preview` 章节预览接口已加入。
+当前仓库处于 PR4：前端小说录入与章节预览页面、后端 FastAPI 服务、`GET /api/health` 健康检查和 `POST /api/chapters/preview` 章节预览接口已加入。
 
-后续 PR 将继续加入前端录入页面、Schema 模型、示例演示链路、真实 LLM 适配器、YAML 校验、导出、质量检测、Docker 部署和最终 Demo 材料。
+后续 PR 将继续加入 Schema 模型、示例演示链路、真实 LLM 适配器、YAML 校验、导出、质量检测、Docker 部署和最终 Demo 材料。
 
 ## 核心业务流程
 
@@ -116,6 +116,22 @@ novel2script-ai/
     package.json
     package-lock.json
     src/
+      api/
+        chapters.ts
+      components/
+        ChapterPreviewList.tsx
+        ChapterStatusAlert.tsx
+        NovelInput.tsx
+      pages/
+        ProjectCreatePage.tsx
+      test/
+        setup.ts
+      types/
+        chapter.ts
+      App.test.tsx
+      App.tsx
+      main.tsx
+      styles.css
 
   backend/
     app/
@@ -200,6 +216,13 @@ cd frontend
 npm run build
 ```
 
+### 前端测试
+
+```powershell
+cd frontend
+npm test
+```
+
 ### Vite 开发代理
 
 PR2 已配置 Vite `/api` 开发代理：
@@ -209,6 +232,18 @@ PR2 已配置 Vite `/api` 开发代理：
 ```
 
 后续前端代码应优先使用 `/api/...` 访问后端，避免硬编码后端端口和域名。
+
+### PR4 章节预览页面
+
+前端首页已接入小说录入与章节预览流程：
+
+- 支持粘贴小说正文。
+- 支持上传 `.txt` 和 `.md` 文件，并将文件内容回填到同一个正文输入框。
+- 点击“识别章节”后调用 `POST /api/chapters/preview`，不会在输入变化时自动请求后端。
+- 请求期间禁用重复提交，并在修改正文或上传新文件后清空旧预览结果。
+- 章节少于 3 章时仍展示识别结果，同时显示红色提示，后续转换资格为不可继续。
+- `split_type` 为 `auto_length` 时显示黄色切分警告，不覆盖章节数量不足提示。
+- 页面按普通文本渲染章节预览，不使用 HTML 注入。
 
 ## 环境变量
 
@@ -323,5 +358,5 @@ YAML 对缩进和空格敏感，大模型直接生成时容易出现语法错误
 - PR1：仓库初始化、目录分层、README 基础骨架、流程图录入。
 - PR2：前端 Vite + React 基础框架，后端 FastAPI 服务、健康检查、Vite `/api` 代理和启动说明。
 - PR3：`POST /api/chapters/preview`，完成确定性章节切分、输入校验、边界测试和 4 类测试文本。
-- PR4：前端上传、粘贴、章节展示、少于 3 章拦截、`auto_length` 黄标。
+- PR4：前端小说正文粘贴、`.txt/.md` 上传、章节预览展示、请求状态、文件校验、少于 3 章提示和 `auto_length` 黄标。
 - PR5：Core Schema 文档和 Pydantic 模型。
