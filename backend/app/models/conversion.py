@@ -45,3 +45,8 @@ class ScriptValidateResponse(ConversionModel):
     valid: bool
     script: CoreScript | None = None
     errors: list[ScriptValidationError]
+
+
+class ScriptExportRequest(ConversionModel):
+    format: Literal["yaml", "markdown"]
+    script: CoreScript
