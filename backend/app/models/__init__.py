@@ -1,6 +1,7 @@
 from app.models.conversion import (
     ExampleDemoConvertRequest,
     ExampleDemoConvertResponse,
+    ScriptExportRequest,
     ScriptValidateRequest,
     ScriptValidateResponse,
     ScriptValidationError,
@@ -31,6 +32,7 @@ __all__ = [
     "ExampleDemoConvertResponse",
     "Project",
     "Scene",
+    "ScriptExportRequest",
     "ScriptValidateRequest",
     "ScriptValidateResponse",
     "ScriptValidationError",
