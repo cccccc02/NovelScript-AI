@@ -21,9 +21,9 @@ Novel2Script AI 将小说叙事转化为剧本结构，同时保留作者检查�
 
 ## 当前状态
 
-当前仓库处于 PR5：前端小说录入与章节预览页面、后端 FastAPI 服务、`GET /api/health` 健康检查、`POST /api/chapters/preview` 章节预览接口和 Core-YAML Pydantic 数据模型已加入。
+当前仓库处于 PR6：前端小说录入与章节预览页面、后端 FastAPI 服务、`GET /api/health` 健康检查、`POST /api/chapters/preview` 章节预览接口、Core-YAML Pydantic 数据模型和 `POST /api/scripts/convert` 示例演示模式接口已加入。
 
-后续 PR 将继续加入示例演示链路、真实 LLM 适配器、YAML 校验、导出、质量检测、Docker 部署和最终 Demo 材料。
+后续 PR 将继续加入真实 LLM 适配器、YAML 校验、导出、质量检测、Docker 部署和最终 Demo 材料。
 
 ## 核心业务流程
 
@@ -138,15 +138,19 @@ novel2script-ai/
       api/
         chapters.py
         health.py
+        scripts.py
       models/
         chapter.py
+        conversion.py
         script.py
       services/
         chapter_splitter.py
+        example_demo_service.py
       main.py
     tests/
       api/
         test_chapters.py
+        test_scripts.py
       fixtures/
         valid_core_script.json
         invalid_duplicate_ids.json
@@ -156,6 +160,7 @@ novel2script-ai/
         test_script_models.py
       services/
         test_chapter_splitter.py
+        test_example_demo_service.py
       test_health.py
     requirements.txt
 
@@ -168,6 +173,7 @@ novel2script-ai/
   examples/
     .gitkeep
     core-script-example.json
+    sample-novel.txt
 
   README.md
   .env.example
@@ -278,10 +284,10 @@ PR2 已配置 Vite `/api` 开发代理：
 
 - PR2：`GET /api/health`
 - PR3：`POST /api/chapters/preview`
+- PR6：`POST /api/scripts/convert` 示例演示模式
 
 后续接口：
 
-- PR6：`POST /api/scripts/convert` 示例演示模式
 - PR7：`POST /api/scripts/validate`
 - PR8：`POST /api/scripts/export`
 - PR9：真实 LLM 改编模式
@@ -293,13 +299,29 @@ PR2 已配置 Vite `/api` 开发代理：
 
 ## 示例演示说明
 
-示例演示模式计划在 PR6 实现。它用于无 API Key 环境下复现完整产品链路，输入和输出来自 `examples/` 内置样本。
+示例演示模式已在 PR6 实现。它用于无 API Key 环境下复现标准样例转换链路，输入和输出来自 `examples/` 内置样本。
+
+调用方式：
+
+```http
+POST /api/scripts/convert
+Content-Type: application/json
+```
+
+```json
+{
+  "mode": "example_demo",
+  "example_id": "default"
+}
+```
+
+成功响应会返回 `status`、`mode`、`example_id` 和通过 `CoreScript` 校验的 `script` 对象。
 
 规则：
 
 - 示例演示模式只支持内置样本。
 - 用户自定义原创小说必须使用真实改编模式。
-- 示例输出仍然经过校验、YAML 序列化、质量检测和预览渲染。
+- 示例输出会经过 `CoreScript` Pydantic 校验，并校验 `examples/sample-novel.txt` 的章节切分结果与脚本来源章节一致。
 
 ## 第三方依赖说明
 
@@ -368,3 +390,4 @@ YAML 对缩进和空格敏感，大模型直接生成时容易出现语法错误
 - PR3：`POST /api/chapters/preview`，完成确定性章节切分、输入校验、边界测试和 4 类测试文本。
 - PR4：前端小说正文粘贴、`.txt/.md` 上传、章节预览展示、请求状态、文件校验、少于 3 章提示和 `auto_length` 黄标。
 - PR5：Core-YAML Schema 文档、标准 JSON 样例、后端 Pydantic 模型、判别联合内容类型、ID/引用/数量校验和模型测试。
+- PR6：新增 `example_demo` 示例演示转换模式，提供白名单样本读取、固定项目根目录路径、核心脚本校验、章节来源一致性校验和 `POST /api/scripts/convert` 包装响应。

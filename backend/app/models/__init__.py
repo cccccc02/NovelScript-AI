@@ -1,3 +1,4 @@
+from app.models.conversion import ExampleDemoConvertRequest, ExampleDemoConvertResponse
 from app.models.script import (
     ActionContent,
     Character,
@@ -20,6 +21,8 @@ __all__ = [
     "Chapter",
     "CoreScript",
     "DialogueContent",
+    "ExampleDemoConvertRequest",
+    "ExampleDemoConvertResponse",
     "Project",
     "Scene",
     "Source",

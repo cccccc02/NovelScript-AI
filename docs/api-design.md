@@ -113,6 +113,99 @@ PR4 不新增后端接口，前端统一通过 `/api/chapters/preview` 相对路
 - `split_type = auto_length` 时显示切分警告，章节数量不足提示可同时存在。
 - `word_count` 在页面展示为“正文 N 字符”，避免误导为分词后的词数。
 
+## PR6 已实现接口
+### POST `/api/scripts/convert`
+
+示例演示模式转换接口。PR6 只支持内置白名单样本，不接收用户小说正文、文件路径或真实 LLM 参数。
+
+请求：
+```http
+POST /api/scripts/convert
+Content-Type: application/json
+```
+
+请求示例：
+```json
+{
+  "mode": "example_demo",
+  "example_id": "default"
+}
+```
+
+字段说明：
+
+- `mode` 必须为 `example_demo`，其它值由 Pydantic/FastAPI 返回 `422`。
+- `example_id` 默认为 `default`，目前只支持白名单内置样本。
+- 额外字段会被拒绝，避免 PR6 接收任意正文或文件路径。
+
+成功响应示例：
+```json
+{
+  "status": "success",
+  "mode": "example_demo",
+  "example_id": "default",
+  "script": {
+    "schema_version": "1.0",
+    "project": {
+      "title": "雨夜归来",
+      "target_format": "short_drama",
+      "logline": "..."
+    },
+    "source": {
+      "filename": "sample-novel.txt",
+      "chapter_count": 3,
+      "chapters": [
+        {
+          "id": "chapter_01",
+          "title": "第一章 雨夜归来",
+          "summary": "..."
+        }
+      ]
+    },
+    "characters": [
+      {
+        "id": "char_001",
+        "name": "林晚",
+        "role": "protagonist",
+        "desc": "..."
+      }
+    ],
+    "scenes": [
+      {
+        "id": "scene_001",
+        "source_chapters": ["chapter_01"],
+        "location": "旧城车站",
+        "time": "雨夜",
+        "characters": ["char_001"],
+        "scene_purpose": "...",
+        "scene_conflict": "...",
+        "adapt_note": "...",
+        "content": [
+          {
+            "type": "action",
+            "text": "..."
+          }
+        ]
+      }
+    ]
+  }
+}
+```
+
+实际 `script` 字段返回完整 `CoreScript` 对象，并在服务层完成以下校验：
+
+- `examples/core-script-example.json` 能通过 `CoreScript` Pydantic 模型校验。
+- `examples/sample-novel.txt` 能被 PR3 `ChapterSplitter` 切分为至少 3 章。
+- `source.chapter_count` 与切分章节数一致。
+- `source.chapters` 的 ID 和标题与切分结果一致。
+- 场景 `source_chapters` 引用必须存在于 `source.chapters`。
+
+错误响应：
+
+- 未知 `example_id` 返回 `404`：`{"detail": "Example 'unknown' was not found."}`。
+- 内置文件缺失、JSON 损坏或脚本结构无效返回 `500`：`{"detail": "Example demo data could not be loaded."}`。
+- 非 `example_demo` 模式、额外正文或文件路径字段返回 `422`。
+
 ## 接口职责边界
 
 后端负责结构化解析和校验。前端提交文本或 YAML 字符串，并渲染后端返回的结果。
