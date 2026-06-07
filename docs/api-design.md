@@ -13,6 +13,28 @@
 | PR8 | POST | `/api/scripts/export` | 导出 YAML 或 Markdown 文件流。 |
 | PR9 | POST | `/api/scripts/convert` | 增加真实 LLM 改编模式。 |
 
+## PR2 已实现接口
+
+### GET `/api/health`
+
+返回后端服务状态。
+
+请求：
+
+```http
+GET /api/health
+```
+
+响应状态码：`200`
+
+响应示例：
+
+```json
+{
+  "status": "ok"
+}
+```
+
 ## 接口职责边界
 
 后端负责结构化解析和校验。前端提交文本或 YAML 字符串，并渲染后端返回的结果。

@@ -21,9 +21,9 @@ Novel2Script AI 将小说叙事转化为剧本结构，同时保留作者检查�
 
 ## 当前状态
 
-当前仓库处于 PR1：仓库初始化、目录分层、README 基础骨架、环境变量示例、忽略规则和核心业务流程图录入。
+当前仓库处于 PR2：前端 Vite + React + TypeScript 基础框架、后端 FastAPI 服务和 `GET /api/health` 健康检查已加入。
 
-后续 PR 将继续加入前端、后端、Schema 模型、示例演示链路、真实 LLM 适配器、YAML 校验、导出、质量检测、Docker 部署和最终 Demo 材料。
+后续 PR 将继续加入章节预览、录入页面、Schema 模型、示例演示链路、真实 LLM 适配器、YAML 校验、导出、质量检测、Docker 部署和最终 Demo 材料。
 
 ## 核心业务流程
 
@@ -112,10 +112,19 @@ AI：
 ```txt
 novel2script-ai/
   frontend/
-    .gitkeep
+    index.html
+    package.json
+    package-lock.json
+    src/
 
   backend/
-    .gitkeep
+    app/
+      api/
+        health.py
+      main.py
+    tests/
+      test_health.py
+    requirements.txt
 
   docs/
     api-design.md
@@ -133,14 +142,63 @@ novel2script-ai/
 
 ## 快速启动
 
-PR1 暂无可运行应用。前端 Vite 与后端 FastAPI 服务会在 PR2 初始化。
+### 后端安装与启动
 
-PR2 之后预期启动形态：
+```powershell
+cd backend
+python -m pip install -r requirements.txt
+python -m uvicorn app.main:app --reload
+```
+
+默认地址：`http://127.0.0.1:8000`
+
+健康检查：
+
+```text
+http://127.0.0.1:8000/api/health
+```
+
+预期返回：
+
+```json
+{
+  "status": "ok"
+}
+```
+
+### 后端测试
+
+```powershell
+cd backend
+python -m pytest -q
+```
+
+### 前端安装与启动
+
+```powershell
+cd frontend
+npm install
+npm run dev
+```
+
+默认地址：`http://localhost:5173`
+
+### 前端构建
+
+```powershell
+cd frontend
+npm run build
+```
+
+### Vite 开发代理
+
+PR2 已配置 Vite `/api` 开发代理：
 
 ```txt
-frontend: Vite dev server
-backend: FastAPI app served by Uvicorn
+/api -> http://127.0.0.1:8000
 ```
+
+后续前端代码应优先使用 `/api/...` 访问后端，避免硬编码后端端口和域名。
 
 ## 环境变量
 
@@ -250,7 +308,7 @@ YAML 对缩进和空格敏感，大模型直接生成时容易出现语法错误
 ## PR 记录说明
 
 - PR1：仓库初始化、目录分层、README 基础骨架、流程图录入。
-- PR2：前端 Vite + React 基础框架，后端 FastAPI 服务和健康检查。
+- PR2：前端 Vite + React 基础框架，后端 FastAPI 服务、健康检查、Vite `/api` 代理和启动说明。
 - PR3：`POST /api/chapters/preview`，完成章节切分和 4 类测试文本。
 - PR4：前端上传、粘贴、章节展示、少于 3 章拦截、`auto_length` 黄标。
 - PR5：Core Schema 文档和 Pydantic 模型。
