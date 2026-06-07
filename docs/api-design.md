@@ -35,6 +35,69 @@ GET /api/health
 }
 ```
 
+## PR3 已实现接口
+
+### POST `/api/chapters/preview`
+
+切分并预览小说章节。后端统一识别章节结构，前端只提交文本和可选文件名。
+
+请求：
+
+```http
+POST /api/chapters/preview
+Content-Type: application/json
+```
+
+请求示例：
+
+```json
+{
+  "text": "第一章 雨夜归来\n\n林晚拖着行李箱走出旧城车站...",
+  "filename": "sample.txt"
+}
+```
+
+`filename` 为可选字段，仅用于保留输入来源信息，不参与章节切分。
+
+成功响应示例：
+
+```json
+{
+  "chapter_count": 3,
+  "split_type": "heading",
+  "chapters": [
+    {
+      "id": "chapter_01",
+      "title": "第一章 雨夜归来",
+      "word_count": 120,
+      "preview": "林晚拖着行李箱走出旧城车站..."
+    }
+  ]
+}
+```
+
+`split_type` 可选值：
+
+- `heading`：中文或英文章节标题。
+- `markdown_heading`：带 Markdown 标记的章节标题。
+- `auto_length`：未识别到章节标题，按段落和长度阈值兜底切分。
+
+当前版本中，`word_count` 表示章节正文字符数量，不包含章节标题和首尾空白。`preview` 只取正文，合并连续空白，最多保留前 120 个字符，超出时追加 `...`。
+
+章节标题识别规则：
+
+- Markdown 标题只有在去除 `#` 后仍符合章节语义时，才作为章节边界。
+- 中文章节标题支持 `第...章`、`第...节`、`第...回`。
+- 英文章节标题支持 `Chapter N`，大小写不敏感。
+- 标题必须独立成行，正文中的“第一章”等词语不会触发切分。
+- 第一个章节标题前的前言会合并到第一章正文，不生成 `chapter_00`。
+
+输入校验：
+
+- `text` 必填，不能为空或纯空白。
+- `text` 当前最大长度为 20000 个字符。
+- 非字符串 `text` 会被拒绝。
+
 ## 接口职责边界
 
 后端负责结构化解析和校验。前端提交文本或 YAML 字符串，并渲染后端返回的结果。

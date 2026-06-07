@@ -21,9 +21,9 @@ Novel2Script AI 将小说叙事转化为剧本结构，同时保留作者检查�
 
 ## 当前状态
 
-当前仓库处于 PR2：前端 Vite + React + TypeScript 基础框架、后端 FastAPI 服务和 `GET /api/health` 健康检查已加入。
+当前仓库处于 PR3：前端 Vite + React + TypeScript 基础框架、后端 FastAPI 服务、`GET /api/health` 健康检查和 `POST /api/chapters/preview` 章节预览接口已加入。
 
-后续 PR 将继续加入章节预览、录入页面、Schema 模型、示例演示链路、真实 LLM 适配器、YAML 校验、导出、质量检测、Docker 部署和最终 Demo 材料。
+后续 PR 将继续加入前端录入页面、Schema 模型、示例演示链路、真实 LLM 适配器、YAML 校验、导出、质量检测、Docker 部署和最终 Demo 材料。
 
 ## 核心业务流程
 
@@ -120,9 +120,19 @@ novel2script-ai/
   backend/
     app/
       api/
+        chapters.py
         health.py
+      models/
+        chapter.py
+      services/
+        chapter_splitter.py
       main.py
     tests/
+      api/
+        test_chapters.py
+      fixtures/
+      services/
+        test_chapter_splitter.py
       test_health.py
     requirements.txt
 
@@ -221,10 +231,13 @@ PR2 已配置 Vite `/api` 开发代理：
 
 计划中的接口见 [docs/api-design.md](docs/api-design.md)。
 
-按 PR 拆分：
+当前接口：
 
 - PR2：`GET /api/health`
 - PR3：`POST /api/chapters/preview`
+
+后续接口：
+
 - PR6：`POST /api/scripts/convert` 示例演示模式
 - PR7：`POST /api/scripts/validate`
 - PR8：`POST /api/scripts/export`
@@ -309,6 +322,6 @@ YAML 对缩进和空格敏感，大模型直接生成时容易出现语法错误
 
 - PR1：仓库初始化、目录分层、README 基础骨架、流程图录入。
 - PR2：前端 Vite + React 基础框架，后端 FastAPI 服务、健康检查、Vite `/api` 代理和启动说明。
-- PR3：`POST /api/chapters/preview`，完成章节切分和 4 类测试文本。
+- PR3：`POST /api/chapters/preview`，完成确定性章节切分、输入校验、边界测试和 4 类测试文本。
 - PR4：前端上传、粘贴、章节展示、少于 3 章拦截、`auto_length` 黄标。
 - PR5：Core Schema 文档和 Pydantic 模型。
