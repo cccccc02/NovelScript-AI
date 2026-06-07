@@ -21,9 +21,9 @@ Novel2Script AI 将小说叙事转化为剧本结构，同时保留作者检查�
 
 ## 当前状态
 
-当前仓库处于 PR4：前端小说录入与章节预览页面、后端 FastAPI 服务、`GET /api/health` 健康检查和 `POST /api/chapters/preview` 章节预览接口已加入。
+当前仓库处于 PR5：前端小说录入与章节预览页面、后端 FastAPI 服务、`GET /api/health` 健康检查、`POST /api/chapters/preview` 章节预览接口和 Core-YAML Pydantic 数据模型已加入。
 
-后续 PR 将继续加入 Schema 模型、示例演示链路、真实 LLM 适配器、YAML 校验、导出、质量检测、Docker 部署和最终 Demo 材料。
+后续 PR 将继续加入示例演示链路、真实 LLM 适配器、YAML 校验、导出、质量检测、Docker 部署和最终 Demo 材料。
 
 ## 核心业务流程
 
@@ -140,6 +140,7 @@ novel2script-ai/
         health.py
       models/
         chapter.py
+        script.py
       services/
         chapter_splitter.py
       main.py
@@ -147,6 +148,12 @@ novel2script-ai/
       api/
         test_chapters.py
       fixtures/
+        valid_core_script.json
+        invalid_duplicate_ids.json
+        invalid_character_reference.json
+        invalid_chapter_reference.json
+      models/
+        test_script_models.py
       services/
         test_chapter_splitter.py
       test_health.py
@@ -160,6 +167,7 @@ novel2script-ai/
 
   examples/
     .gitkeep
+    core-script-example.json
 
   README.md
   .env.example
@@ -280,7 +288,7 @@ PR2 已配置 Vite `/api` 开发代理：
 
 ## Schema 文档
 
-- [Core Schema](docs/core-schema.md)：MVP Core-YAML 主结构，完整内容计划在 PR5 补齐。
+- [Core Schema](docs/core-schema.md)：MVP Core-YAML 主结构、字段设计原因、ID 规则、结构校验规则和完整样例。
 - [Extended Schema](docs/extended-schema.md)：二期规划文档，不接入 MVP 代码。
 
 ## 示例演示说明
@@ -359,4 +367,4 @@ YAML 对缩进和空格敏感，大模型直接生成时容易出现语法错误
 - PR2：前端 Vite + React 基础框架，后端 FastAPI 服务、健康检查、Vite `/api` 代理和启动说明。
 - PR3：`POST /api/chapters/preview`，完成确定性章节切分、输入校验、边界测试和 4 类测试文本。
 - PR4：前端小说正文粘贴、`.txt/.md` 上传、章节预览展示、请求状态、文件校验、少于 3 章提示和 `auto_length` 黄标。
-- PR5：Core Schema 文档和 Pydantic 模型。
+- PR5：Core-YAML Schema 文档、标准 JSON 样例、后端 Pydantic 模型、判别联合内容类型、ID/引用/数量校验和模型测试。
