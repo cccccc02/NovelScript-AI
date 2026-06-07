@@ -1,1 +1,256 @@
-# NovelScript-AI
+# Novel2Script AI
+
+Novel2Script AI 是一个面向中文网文作者的 AI 剧本改编工作台，目标是将 3 章及以上中文小说转换成可编辑、可校验、可原文溯源的 Core-YAML 结构化剧本初稿。
+
+产品核心不是让 AI 一次性生成最终商业剧本，而是形成完整的创作闭环：
+
+```txt
+AI 初稿生成 + 作者在线编辑 + 结构化规则校验
+```
+
+## 产品定位
+
+Novel2Script AI 将小说叙事转化为剧本结构，同时保留作者检查、修改和重新校验的能力。Core-YAML 用结构化字段保存角色、场景、对白、动作、来源章节、场景目标、场景冲突和改编说明。
+
+核心价值：
+
+1. 将小说叙事转换为剧本结构。
+2. 使用 `source_chapters` 保留每个场景的原文溯源。
+3. 支持作者编辑 YAML 后重新校验并刷新预览。
+4. 通过 `scene_purpose`、`scene_conflict` 和 `adapt_note` 体现真实剧本改编，而不是普通摘要。
+
+## 当前状态
+
+当前仓库处于 PR1：仓库初始化、目录分层、README 基础骨架、环境变量示例、忽略规则和核心业务流程图录入。
+
+后续 PR 将继续加入前端、后端、Schema 模型、示例演示链路、真实 LLM 适配器、YAML 校验、导出、质量检测、Docker 部署和最终 Demo 材料。
+
+## 核心业务流程
+
+```mermaid
+flowchart LR
+    A["用户小说文本输入"] --> B["ChapterSplitter 后端章节切分"]
+    B --> C{"运行模式判定"}
+    C -->|"一键示例演示"| D["读取内置标准 JSON"]
+    C -->|"真实改编模式"| E["LLM 生成结构化 JSON"]
+    D --> F["Pydantic 数据校验"]
+    E --> F
+    F -->|"校验通过"| G["后端序列化生成 YAML"]
+    F -->|"校验失败"| H["Repair Prompt 重试 1 次"]
+    H -->|"仍失败"| I["Failed Fallback 空白模板"]
+    G --> J["ScriptQualityChecker 剧本质量检测"]
+    J --> K["可编辑 YAML 与剧本预览"]
+    I --> K
+    K --> L["重新校验、刷新预览、导出文件"]
+```
+
+工程原则：
+
+```txt
+LLM 只输出 JSON，不直接输出 YAML。
+后端负责 JSON 校验、YAML 序列化、YAML 解析、业务规则校验和预览渲染。
+前端只负责展示、编辑和提交字符串，不在前端解析 YAML。
+```
+
+## MVP 功能边界
+
+MVP 计划实现：
+
+- 小说文本粘贴和 txt/md 上传
+- 后端章节预览和章节数量校验
+- 无 API Key 环境下的一键示例演示
+- 真实 LLM 改编模式，输出结构化 JSON
+- Pydantic 校验和后端 YAML 序列化
+- YAML 在线编辑和后端重新校验
+- Markdown 剧本预览刷新
+- 本地规则剧本质量检测
+- YAML 和 Markdown 导出
+- README 与 Demo 交付材料
+
+MVP 不实现：
+
+- 多 Agent
+- 历史版本
+- Monaco 或 CodeMirror 高级编辑器
+- 长文本分片改编
+- 角色关系图
+- 分镜生成
+- 多人协作
+- 剧本工业格式排版
+- 道具与伏笔连续性管理
+- 人物弧光分析
+- 多生成模式
+
+## 技术栈
+
+前端：
+
+- React
+- TypeScript
+- Vite
+- Tailwind CSS
+
+后端：
+
+- Python
+- FastAPI
+- Pydantic
+- PyYAML
+- Uvicorn
+
+AI：
+
+- DeepSeek、Qwen 或 OpenAI-compatible Adapter
+
+部署：
+
+- Docker
+- docker-compose
+
+## 目录结构
+
+```txt
+novel2script-ai/
+  frontend/
+    .gitkeep
+
+  backend/
+    .gitkeep
+
+  docs/
+    api-design.md
+    core-schema.md
+    extended-schema.md
+    prompt-design.md
+
+  examples/
+    .gitkeep
+
+  README.md
+  .env.example
+  .gitignore
+```
+
+## 快速启动
+
+PR1 暂无可运行应用。前端 Vite 与后端 FastAPI 服务会在 PR2 初始化。
+
+PR2 之后预期启动形态：
+
+```txt
+frontend: Vite dev server
+backend: FastAPI app served by Uvicorn
+```
+
+## 环境变量
+
+应用脚手架补齐后，可复制 `.env.example` 为 `.env` 进行本地开发。
+
+主要变量：
+
+- `APP_ENV`：本地运行环境。
+- `API_HOST`：后端监听地址。
+- `API_PORT`：后端端口。
+- `FRONTEND_PORT`：前端开发服务端口。
+- `CORS_ORIGINS`：允许跨域访问的前端地址。
+- `LLM_PROVIDER`：真实改编模式使用的模型服务商。
+- `LLM_API_KEY`：模型服务 API Key。只运行示例演示时可留空。
+- `LLM_BASE_URL`：OpenAI-compatible 服务地址。
+- `LLM_MODEL`：真实改编模式使用的模型名称。
+- `REQUEST_TIMEOUT_SECONDS`：模型请求超时时间。
+
+## API 说明
+
+计划中的接口见 [docs/api-design.md](docs/api-design.md)。
+
+按 PR 拆分：
+
+- PR2：`GET /api/health`
+- PR3：`POST /api/chapters/preview`
+- PR6：`POST /api/scripts/convert` 示例演示模式
+- PR7：`POST /api/scripts/validate`
+- PR8：`POST /api/scripts/export`
+- PR9：真实 LLM 改编模式
+
+## Schema 文档
+
+- [Core Schema](docs/core-schema.md)：MVP Core-YAML 主结构，完整内容计划在 PR5 补齐。
+- [Extended Schema](docs/extended-schema.md)：二期规划文档，不接入 MVP 代码。
+
+## 示例演示说明
+
+示例演示模式计划在 PR6 实现。它用于无 API Key 环境下复现完整产品链路，输入和输出来自 `examples/` 内置样本。
+
+规则：
+
+- 示例演示模式只支持内置样本。
+- 用户自定义原创小说必须使用真实改编模式。
+- 示例输出仍然经过校验、YAML 序列化、质量检测和预览渲染。
+
+## 第三方依赖说明
+
+前端依赖：
+
+- React
+- TypeScript
+- Vite
+- Tailwind CSS
+
+后端依赖：
+
+- FastAPI
+- Pydantic
+- PyYAML
+- Uvicorn
+
+AI 集成：
+
+- DeepSeek、Qwen 或 OpenAI-compatible SDK / HTTP API
+
+部署：
+
+- Docker
+- docker-compose
+
+## 自研模块说明
+
+计划中的自研模块：
+
+- Core-YAML Schema 设计
+- `ChapterSplitter`
+- `example_demo_service`
+- LLM JSON 到 YAML 序列化链路
+- Pydantic 与业务规则校验
+- `ScriptQualityChecker`
+- 三段式 `adapt_note` 规则检测
+- YAML 编辑、重校验和预览刷新闭环
+
+## FAQ
+
+### Q1：为什么选用 YAML 结构化格式，而不是纯文本剧本？
+
+纯文本剧本只能阅读，不能稳定解析。Core-YAML 将角色、场景、对白、动作和原文来源拆成结构化字段，既方便作者在线修改，也能让程序自动校验角色引用、章节溯源和场景完整性，降低人工校对成本。
+
+### Q2：为什么让 LLM 输出 JSON，而不是直接生成 YAML？
+
+YAML 对缩进和空格敏感，大模型直接生成时容易出现语法错误。JSON 更适合结构化约束，也更容易使用 Pydantic 校验。后端再统一序列化为 YAML，可以提升最终产物的格式稳定性。
+
+### Q3：示例演示模式是不是固定假数据？
+
+示例演示模式只用于无 API Key 环境下复现完整产品链路，并且只支持内置样本文本。用户自定义原创小说必须切换真实改编模式，实时调用大模型生成对应剧本。
+
+### Q4：如何证明这是改编工具，而不是普通摘要工具？
+
+产品不只生成故事总结，还生成 `scene_purpose`、`scene_conflict` 和三段式 `adapt_note`。其中 `adapt_note` 明确记录原文出处、改编形式和改编原因，用来说明小说叙事如何被转化为动作、对白、旁白或转场。
+
+### Q5：AI 输出异常怎么办？
+
+系统提供三层兜底：第一层使用 Pydantic 校验 JSON 字段；第二层在失败时调用 Repair Prompt 重试一次；第三层在仍失败时返回 `failed_with_fallback` 空白模板。前端会明确显示生成失败，不会将空模板伪装为成功结果。
+
+## PR 记录说明
+
+- PR1：仓库初始化、目录分层、README 基础骨架、流程图录入。
+- PR2：前端 Vite + React 基础框架，后端 FastAPI 服务和健康检查。
+- PR3：`POST /api/chapters/preview`，完成章节切分和 4 类测试文本。
+- PR4：前端上传、粘贴、章节展示、少于 3 章拦截、`auto_length` 黄标。
+- PR5：Core Schema 文档和 Pydantic 模型。
