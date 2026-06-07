@@ -1,4 +1,10 @@
-from app.models.conversion import ExampleDemoConvertRequest, ExampleDemoConvertResponse
+from app.models.conversion import (
+    ExampleDemoConvertRequest,
+    ExampleDemoConvertResponse,
+    ScriptValidateRequest,
+    ScriptValidateResponse,
+    ScriptValidationError,
+)
 from app.models.script import (
     ActionContent,
     Character,
@@ -25,6 +31,9 @@ __all__ = [
     "ExampleDemoConvertResponse",
     "Project",
     "Scene",
+    "ScriptValidateRequest",
+    "ScriptValidateResponse",
+    "ScriptValidationError",
     "Source",
     "TargetFormat",
     "TransitionContent",
