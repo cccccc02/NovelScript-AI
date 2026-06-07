@@ -21,9 +21,9 @@ Novel2Script AI 将小说叙事转化为剧本结构，同时保留作者检查�
 
 ## 当前状态
 
-当前仓库处于 PR6：前端小说录入与章节预览页面、后端 FastAPI 服务、`GET /api/health` 健康检查、`POST /api/chapters/preview` 章节预览接口、Core-YAML Pydantic 数据模型和 `POST /api/scripts/convert` 示例演示模式接口已加入。
+当前仓库处于 PR7：前端小说录入与章节预览页面、后端 FastAPI 服务、`GET /api/health` 健康检查、`POST /api/chapters/preview` 章节预览接口、Core-YAML Pydantic 数据模型、`POST /api/scripts/convert` 示例演示模式接口和 `POST /api/scripts/validate` YAML 校验接口已加入。
 
-后续 PR 将继续加入真实 LLM 适配器、YAML 校验、导出、质量检测、Docker 部署和最终 Demo 材料。
+后续 PR 将继续加入真实 LLM 适配器、导出、质量检测、Docker 部署和最终 Demo 材料。
 
 ## 核心业务流程
 
@@ -146,6 +146,7 @@ novel2script-ai/
       services/
         chapter_splitter.py
         example_demo_service.py
+        script_validation_service.py
       main.py
     tests/
       api/
@@ -153,6 +154,7 @@ novel2script-ai/
         test_scripts.py
       fixtures/
         valid_core_script.json
+        valid_core_script.yaml
         invalid_duplicate_ids.json
         invalid_character_reference.json
         invalid_chapter_reference.json
@@ -161,6 +163,7 @@ novel2script-ai/
       services/
         test_chapter_splitter.py
         test_example_demo_service.py
+        test_script_validation_service.py
       test_health.py
     requirements.txt
 
@@ -285,10 +288,10 @@ PR2 已配置 Vite `/api` 开发代理：
 - PR2：`GET /api/health`
 - PR3：`POST /api/chapters/preview`
 - PR6：`POST /api/scripts/convert` 示例演示模式
+- PR7：`POST /api/scripts/validate` YAML 重新校验
 
 后续接口：
 
-- PR7：`POST /api/scripts/validate`
 - PR8：`POST /api/scripts/export`
 - PR9：真实 LLM 改编模式
 
@@ -323,6 +326,30 @@ Content-Type: application/json
 - 用户自定义原创小说必须使用真实改编模式。
 - 示例输出会经过 `CoreScript` Pydantic 校验，并校验 `examples/sample-novel.txt` 的章节切分结果与脚本来源章节一致。
 
+## YAML 校验说明
+
+PR7 已实现后端 YAML 重新校验接口，用于作者编辑 Core-YAML 后刷新结构化预览数据。
+
+调用方式：
+
+```http
+POST /api/scripts/validate
+Content-Type: application/json
+```
+
+```json
+{
+  "yaml_text": "schema_version: \"1.0\"\nproject:\n  title: \"雨夜归来\"\n..."
+}
+```
+
+响应规则：
+
+- YAML 语法正确且通过 `CoreScript` 校验时返回 `valid: true`、`script` 对象和空 `errors`。
+- YAML 语法错误、顶层不是对象或 Schema 校验失败时返回 `valid: false`、`script: null` 和结构化 `errors`。
+- 空白 `yaml_text`、额外文件路径字段或超长输入会被 FastAPI/Pydantic 拒绝为 `422`。
+- 该接口不读取本地文件、不调用 LLM，也不依赖 API Key。
+
 ## 第三方依赖说明
 
 前端依赖：
@@ -355,6 +382,7 @@ AI 集成：
 - Core-YAML Schema 设计
 - `ChapterSplitter`
 - `example_demo_service`
+- `script_validation_service`
 - LLM JSON 到 YAML 序列化链路
 - Pydantic 与业务规则校验
 - `ScriptQualityChecker`
@@ -391,3 +419,4 @@ YAML 对缩进和空格敏感，大模型直接生成时容易出现语法错误
 - PR4：前端小说正文粘贴、`.txt/.md` 上传、章节预览展示、请求状态、文件校验、少于 3 章提示和 `auto_length` 黄标。
 - PR5：Core-YAML Schema 文档、标准 JSON 样例、后端 Pydantic 模型、判别联合内容类型、ID/引用/数量校验和模型测试。
 - PR6：新增 `example_demo` 示例演示转换模式，提供白名单样本读取、固定项目根目录路径、核心脚本校验、章节来源一致性校验和 `POST /api/scripts/convert` 包装响应。
+- PR7：新增 `POST /api/scripts/validate`，支持 YAML 解析、CoreScript 校验、结构化错误返回、空白/额外字段拒绝和无 API Key 运行。

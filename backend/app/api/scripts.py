@@ -1,11 +1,18 @@
 from fastapi import APIRouter, HTTPException
 
-from app.models.conversion import ExampleDemoConvertRequest, ExampleDemoConvertResponse
+from app.models.conversion import (
+    ExampleDemoConvertRequest,
+    ExampleDemoConvertResponse,
+    ScriptValidateRequest,
+    ScriptValidateResponse,
+)
 from app.services.example_demo_service import ExampleDemoService, ExampleLoadError, ExampleNotFoundError
+from app.services.script_validation_service import ScriptValidationService
 
 
 router = APIRouter(prefix="/scripts", tags=["Scripts"])
 example_demo_service = ExampleDemoService()
+script_validation_service = ScriptValidationService()
 
 
 @router.post("/convert", response_model=ExampleDemoConvertResponse)
@@ -23,3 +30,8 @@ def convert_script(request: ExampleDemoConvertRequest) -> ExampleDemoConvertResp
         example_id=request.example_id,
         script=script,
     )
+
+
+@router.post("/validate", response_model=ScriptValidateResponse)
+def validate_script(request: ScriptValidateRequest) -> ScriptValidateResponse:
+    return script_validation_service.validate_yaml(request.yaml_text)

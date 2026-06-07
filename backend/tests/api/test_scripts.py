@@ -10,7 +10,12 @@ from app.models.script import CoreScript
 from app.services.example_demo_service import ExampleDemoService
 
 
+FIXTURES_DIR = Path(__file__).resolve().parents[1] / "fixtures"
 client = TestClient(app)
+
+
+def fixture_text(name: str) -> str:
+    return (FIXTURES_DIR / name).read_text(encoding="utf-8")
 
 
 def test_convert_example_demo_endpoint_returns_wrapped_script() -> None:
@@ -120,3 +125,97 @@ def test_convert_example_demo_does_not_require_api_keys(monkeypatch) -> None:
     )
 
     assert response.status_code == 200
+
+
+def test_validate_script_endpoint_returns_valid_script_preview() -> None:
+    response = client.post(
+        "/api/scripts/validate",
+        json={"yaml_text": fixture_text("valid_core_script.yaml")},
+    )
+
+    assert response.status_code == 200
+    data = response.json()
+    assert data["valid"] is True
+    assert data["errors"] == []
+
+    script = CoreScript.model_validate(data["script"])
+    assert script.project.title == "雨夜归来"
+    assert script.source.chapter_count == 3
+
+
+def test_validate_script_endpoint_returns_yaml_parse_errors() -> None:
+    response = client.post(
+        "/api/scripts/validate",
+        json={"yaml_text": "schema_version: ["},
+    )
+
+    assert response.status_code == 200
+    data = response.json()
+    assert data["valid"] is False
+    assert data["script"] is None
+    assert data["errors"][0]["type"] == "yaml_parse"
+    assert data["errors"][0]["field"] is None
+
+
+def test_validate_script_endpoint_returns_schema_errors() -> None:
+    response = client.post(
+        "/api/scripts/validate",
+        json={
+            "yaml_text": """
+schema_version: "1.0"
+project:
+  title: "雨夜归来"
+  target_format: "feature_film"
+  logline: "invalid format"
+source:
+  chapter_count: 0
+  chapters: []
+characters: []
+scenes: []
+"""
+        },
+    )
+
+    assert response.status_code == 200
+    data = response.json()
+    assert data["valid"] is False
+    assert data["script"] is None
+    assert any(error["type"] == "schema_validation" for error in data["errors"])
+    assert any(error["field"] == "project.target_format" for error in data["errors"])
+
+
+def test_validate_script_endpoint_rejects_blank_yaml() -> None:
+    response = client.post(
+        "/api/scripts/validate",
+        json={"yaml_text": " \n\t "},
+    )
+
+    assert response.status_code == 422
+
+
+def test_validate_script_endpoint_rejects_file_paths() -> None:
+    response = client.post(
+        "/api/scripts/validate",
+        json={"yaml_text": fixture_text("valid_core_script.yaml"), "yaml_file": "../script.yaml"},
+    )
+
+    assert response.status_code == 422
+
+
+def test_validate_script_endpoint_does_not_require_api_keys(monkeypatch) -> None:
+    for env_name in (
+        "MODEL_API_KEY",
+        "OPENAI_API_KEY",
+        "DEEPSEEK_API_KEY",
+        "QWEN_API_KEY",
+        "LLM_API_KEY",
+    ):
+        monkeypatch.delenv(env_name, raising=False)
+
+    response = client.post(
+        "/api/scripts/validate",
+        json={"yaml_text": fixture_text("valid_core_script.yaml")},
+    )
+
+    assert response.status_code == 200
+    assert response.json()["valid"] is True
