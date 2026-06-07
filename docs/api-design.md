@@ -159,6 +159,16 @@ Content-Type: application/json
           "id": "chapter_01",
           "title": "第一章 雨夜归来",
           "summary": "..."
+        },
+        {
+          "id": "chapter_02",
+          "title": "第二章 旧信",
+          "summary": "..."
+        },
+        {
+          "id": "chapter_03",
+          "title": "第三章 家族秘密",
+          "summary": "..."
         }
       ]
     },
@@ -313,6 +323,90 @@ Content-Type: application/json
 - `yaml_text` 必填，不能为空或纯空白。
 - `yaml_text` 当前最大长度为 200000 个字符。
 - 额外字段会被拒绝，因此不能通过该接口传入文件路径。
+
+## PR8 已实现接口
+### POST `/api/scripts/export`
+
+YAML / Markdown 文件导出接口。PR8 只接收已经符合 `CoreScript` 的结构化脚本对象和导出格式，不读取本地文件、不接收输出路径、不调用 LLM。
+
+请求：
+```http
+POST /api/scripts/export
+Content-Type: application/json
+```
+
+请求示例：
+```json
+{
+  "format": "yaml",
+  "script": {
+    "schema_version": "1.0",
+    "project": {
+      "title": "雨夜归来",
+      "target_format": "short_drama",
+      "logline": "..."
+    },
+    "source": {
+      "filename": "sample-novel.txt",
+      "chapter_count": 3,
+      "chapters": [
+        {
+          "id": "chapter_01",
+          "title": "第一章 雨夜归来",
+          "summary": "..."
+        },
+        {
+          "id": "chapter_02",
+          "title": "第二章 旧信",
+          "summary": "..."
+        },
+        {
+          "id": "chapter_03",
+          "title": "第三章 家族秘密",
+          "summary": "..."
+        }
+      ]
+    },
+    "characters": [
+      {
+        "id": "char_001",
+        "name": "林晚",
+        "role": "protagonist",
+        "desc": "..."
+      }
+    ],
+    "scenes": [
+      {
+        "id": "scene_001",
+        "source_chapters": ["chapter_01"],
+        "location": "旧城车站",
+        "time": "雨夜",
+        "characters": ["char_001"],
+        "scene_purpose": "...",
+        "scene_conflict": "...",
+        "adapt_note": "...",
+        "content": [
+          {
+            "type": "action",
+            "text": "..."
+          }
+        ]
+      }
+    ]
+  }
+}
+```
+
+导出格式：
+
+- `format: "yaml"`：返回 `application/x-yaml; charset=utf-8`，`Content-Disposition: attachment; filename="novel2script.yaml"`。
+- `format: "markdown"`：返回 `text/markdown; charset=utf-8`，`Content-Disposition: attachment; filename="novel2script.md"`。
+
+错误响应：
+
+- 非 `yaml` / `markdown` 的 `format` 返回 `422`。
+- 不符合 `CoreScript` 的 `script` 返回 `422`。
+- 额外字段会被拒绝，因此不能通过该接口传入文件路径或输出路径。
 
 ## 接口职责边界
 
