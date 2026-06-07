@@ -3,6 +3,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from fastapi.testclient import TestClient
+import yaml
 
 from app.api import scripts as scripts_api
 from app.main import app
@@ -16,6 +17,10 @@ client = TestClient(app)
 
 def fixture_text(name: str) -> str:
     return (FIXTURES_DIR / name).read_text(encoding="utf-8")
+
+
+def fixture_script_payload() -> dict:
+    return yaml.safe_load(fixture_text("valid_core_script.yaml"))
 
 
 def test_convert_example_demo_endpoint_returns_wrapped_script() -> None:
@@ -219,3 +224,79 @@ def test_validate_script_endpoint_does_not_require_api_keys(monkeypatch) -> None
 
     assert response.status_code == 200
     assert response.json()["valid"] is True
+
+
+def test_export_script_endpoint_returns_yaml_attachment() -> None:
+    response = client.post(
+        "/api/scripts/export",
+        json={"format": "yaml", "script": fixture_script_payload()},
+    )
+
+    assert response.status_code == 200
+    assert response.headers["content-type"] == "application/x-yaml; charset=utf-8"
+    assert response.headers["content-disposition"] == 'attachment; filename="novel2script.yaml"'
+
+    script = CoreScript.model_validate(yaml.safe_load(response.text))
+    assert script.project.title == "雨夜归来"
+
+
+def test_export_script_endpoint_returns_markdown_attachment() -> None:
+    response = client.post(
+        "/api/scripts/export",
+        json={"format": "markdown", "script": fixture_script_payload()},
+    )
+
+    assert response.status_code == 200
+    assert response.headers["content-type"] == "text/markdown; charset=utf-8"
+    assert response.headers["content-disposition"] == 'attachment; filename="novel2script.md"'
+    assert response.text.startswith("# 雨夜归来")
+    assert "## 场景" in response.text
+    assert "**林晚**：我只是回来处理一点家事。" in response.text
+
+
+def test_export_script_endpoint_rejects_invalid_format() -> None:
+    response = client.post(
+        "/api/scripts/export",
+        json={"format": "pdf", "script": fixture_script_payload()},
+    )
+
+    assert response.status_code == 422
+
+
+def test_export_script_endpoint_rejects_invalid_script() -> None:
+    payload = fixture_script_payload()
+    payload["project"]["target_format"] = "feature_film"
+
+    response = client.post(
+        "/api/scripts/export",
+        json={"format": "yaml", "script": payload},
+    )
+
+    assert response.status_code == 422
+
+
+def test_export_script_endpoint_rejects_file_paths() -> None:
+    response = client.post(
+        "/api/scripts/export",
+        json={"format": "markdown", "script": fixture_script_payload(), "output_path": "../script.md"},
+    )
+
+    assert response.status_code == 422
+
+
+def test_export_script_endpoint_does_not_require_api_keys(monkeypatch) -> None:
+    for env_name in (
+        "MODEL_API_KEY",
+        "OPENAI_API_KEY",
+        "DEEPSEEK_API_KEY",
+        "QWEN_API_KEY",
+        "LLM_API_KEY",
+    ):
+        monkeypatch.delenv(env_name, raising=False)
+
+    response = client.post(
+        "/api/scripts/export",
+        json={"format": "yaml", "script": fixture_script_payload()},
+    )
+
+    assert response.status_code == 200
