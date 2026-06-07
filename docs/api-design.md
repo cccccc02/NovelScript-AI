@@ -206,6 +206,114 @@ Content-Type: application/json
 - 内置文件缺失、JSON 损坏或脚本结构无效返回 `500`：`{"detail": "Example demo data could not be loaded."}`。
 - 非 `example_demo` 模式、额外正文或文件路径字段返回 `422`。
 
+## PR7 已实现接口
+### POST `/api/scripts/validate`
+
+YAML 重新校验接口。PR7 只接收前端提交的 YAML 字符串，不读取本地文件、不调用 LLM，也不负责导出。
+
+请求：
+```http
+POST /api/scripts/validate
+Content-Type: application/json
+```
+
+请求示例：
+```json
+{
+  "yaml_text": "schema_version: \"1.0\"\nproject:\n  title: \"雨夜归来\"\n..."
+}
+```
+
+成功校验响应示例：
+```json
+{
+  "valid": true,
+  "script": {
+    "schema_version": "1.0",
+    "project": {
+      "title": "雨夜归来",
+      "target_format": "short_drama",
+      "logline": "..."
+    },
+    "source": {
+      "filename": "sample-novel.txt",
+      "chapter_count": 3,
+      "chapters": [
+        {
+          "id": "chapter_01",
+          "title": "第一章 雨夜归来",
+          "summary": "..."
+        },
+        {
+          "id": "chapter_02",
+          "title": "第二章 旧信",
+          "summary": "..."
+        },
+        {
+          "id": "chapter_03",
+          "title": "第三章 家族秘密",
+          "summary": "..."
+        }
+      ]
+    },
+    "characters": [
+      {
+        "id": "char_001",
+        "name": "林晚",
+        "role": "protagonist",
+        "desc": "..."
+      }
+    ],
+    "scenes": [
+      {
+        "id": "scene_001",
+        "source_chapters": ["chapter_01"],
+        "location": "旧城车站",
+        "time": "雨夜",
+        "characters": ["char_001"],
+        "scene_purpose": "...",
+        "scene_conflict": "...",
+        "adapt_note": "...",
+        "content": [
+          {
+            "type": "action",
+            "text": "..."
+          }
+        ]
+      }
+    ]
+  },
+  "errors": []
+}
+```
+
+校验失败响应示例：
+```json
+{
+  "valid": false,
+  "script": null,
+  "errors": [
+    {
+      "type": "schema_validation",
+      "field": "project.target_format",
+      "message": "Input should be 'short_drama' or 'web_series'"
+    }
+  ]
+}
+```
+
+`errors[].type` 可选值：
+
+- `yaml_parse`：YAML 语法错误。
+- `yaml_structure`：YAML 可解析，但顶层不是对象。
+- `schema_validation`：YAML 对象不符合 `CoreScript` Pydantic 模型。
+
+输入校验：
+
+- `yaml_text` 必填，不能为空或纯空白。
+- `yaml_text` 当前最大长度为 200000 个字符。
+- 额外字段会被拒绝，因此不能通过该接口传入文件路径。
+
 ## 接口职责边界
 
 后端负责结构化解析和校验。前端提交文本或 YAML 字符串，并渲染后端返回的结果。
