@@ -1,0 +1,86 @@
+{
+  "schema_version": "1.0",
+  "project": {
+    "title": "雨夜归来",
+    "target_format": "short_drama",
+    "logline": "林晚在雨夜回到旧城，必须面对家族旧案和未解的感情。"
+  },
+  "source": {
+    "filename": "rain-night.txt",
+    "chapter_count": 3,
+    "chapters": [
+      {
+        "id": "chapter_01",
+        "title": "第一章 雨夜归来",
+        "summary": "林晚回到旧城车站，与江辰重逢。"
+      },
+      {
+        "id": "chapter_02",
+        "title": "第二章 旧信",
+        "summary": "林晚在老宅发现母亲留下的旧信。"
+      },
+      {
+        "id": "chapter_03",
+        "title": "第三章 家族秘密",
+        "summary": "旧账本揭开林家与江家的共同秘密。"
+      }
+    ]
+  },
+  "characters": [
+    {
+      "id": "char_001",
+      "name": "林晚",
+      "role": "protagonist",
+      "desc": "离开旧城多年后回乡的小说作者。"
+    },
+    {
+      "id": "char_002",
+      "name": "江辰",
+      "role": "supporting",
+      "desc": "守在旧城的旧友，知道林家秘密。"
+    },
+    {
+      "id": "char_003",
+      "name": "老管家",
+      "role": "minor",
+      "desc": "林家老宅的看守者。"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "scene_001",
+      "source_chapters": ["chapter_01", "chapter_02"],
+      "location": "旧城车站",
+      "time": "雨夜",
+      "characters": ["char_001", "char_002"],
+      "scene_purpose": "建立林晚返乡与江辰重逢的开场局面。",
+      "scene_conflict": "林晚想独自处理家事，江辰却坚持介入。",
+      "adapt_note": "合并第一章车站重逢和第二章旧信伏笔，压缩为短剧开场。",
+      "content": [
+        {
+          "type": "action",
+          "text": "林晚拖着行李箱走出旧城车站，雨水顺着屋檐落下。"
+        },
+        {
+          "type": "dialogue",
+          "character": "char_001",
+          "text": "我只是回来处理一点家事。"
+        },
+        {
+          "type": "dialogue",
+          "character": "char_002",
+          "text": "你母亲留下的那封信，不只是家事。"
+        },
+        {
+          "type": "voice_over",
+          "character": "char_001",
+          "text": "我以为自己永远不会再回到这里。"
+        },
+        {
+          "type": "transition",
+          "text": "切至：林家老宅。"
+        }
+      ]
+    }
+  ]
+}

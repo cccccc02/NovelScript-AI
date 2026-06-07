@@ -1,0 +1,55 @@
+{
+  "schema_version": "1.0",
+  "project": {
+    "title": "雨夜归来",
+    "target_format": "short_drama",
+    "logline": "林晚在雨夜回到旧城，必须面对家族旧案和未解的感情。"
+  },
+  "source": {
+    "filename": "rain-night.txt",
+    "chapter_count": 3,
+    "chapters": [
+      {
+        "id": "chapter_01",
+        "title": "第一章 雨夜归来",
+        "summary": "林晚回到旧城车站，与江辰重逢。"
+      },
+      {
+        "id": "chapter_02",
+        "title": "第二章 旧信",
+        "summary": "林晚在老宅发现母亲留下的旧信。"
+      },
+      {
+        "id": "chapter_03",
+        "title": "第三章 家族秘密",
+        "summary": "旧账本揭开林家与江家的共同秘密。"
+      }
+    ]
+  },
+  "characters": [
+    {
+      "id": "char_001",
+      "name": "林晚",
+      "role": "protagonist",
+      "desc": "离开旧城多年后回乡的小说作者。"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "scene_001",
+      "source_chapters": ["chapter_99"],
+      "location": "旧城车站",
+      "time": "雨夜",
+      "characters": ["char_001"],
+      "scene_purpose": "建立开场。",
+      "scene_conflict": "林晚不愿面对往事。",
+      "adapt_note": "压缩开场。",
+      "content": [
+        {
+          "type": "action",
+          "text": "林晚走出车站。"
+        }
+      ]
+    }
+  ]
+}
